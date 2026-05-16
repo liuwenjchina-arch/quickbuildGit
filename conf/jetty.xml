@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure.dtd">
+
+<Configure id="Server" class="org.eclipse.jetty.server.Server">
+
+        <Get name="ThreadPool">
+                <Set name="minThreads">64</Set>
+                <Set name="maxThreads">1024</Set>
+        </Get>
+
+	<!--Ref id="SocketConnector">
+		<Set name="acceptQueueSize">256</Set>
+	</Ref>
+
+	<Ref id="Handlers">
+		<Call name="addHandler">
+			<Arg>
+				<New id="RequestLog" class="org.eclipse.jetty.server.handler.RequestLogHandler">
+					<Set name="requestLog">
+						<New id="RequestLogImpl" class="org.eclipse.jetty.server.NCSARequestLog">
+							<Set name="filename">../logs/yyyy_mm_dd.request.log</Set>
+							<Set name="filenameDateFormat">yyyy_MM_dd</Set>
+							<Set name="retainDays">30</Set>
+							<Set name="append">true</Set>
+						</New>
+					</Set>
+				</New>
+			</Arg>
+		</Call>
+	</Ref-->
+
+</Configure>

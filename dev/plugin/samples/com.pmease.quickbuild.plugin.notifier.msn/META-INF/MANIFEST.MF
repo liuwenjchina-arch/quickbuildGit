@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: MSN Messenger Plug-in
+Bundle-SymbolicName: com.pmease.quickbuild.plugin.notifier.msn;singleton:=true
+Bundle-Version: 15.0.0
+Bundle-Activator: com.pmease.quickbuild.plugin.notifier.msn.MsnPlugin
+Bundle-Vendor: PMEase
+Bundle-RequiredExecutionEnvironment: JavaSE-11
+Bundle-ClassPath: lib/jml-1.0b3-full.jar,
+ .
+Export-Package: com.pmease.quickbuild.plugin.notifier.msn
+Require-Bundle: com.pmease.quickbuild;bundle-version="14.0.25"

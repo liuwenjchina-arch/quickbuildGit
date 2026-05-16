@@ -1,0 +1,5 @@
+#if ($build.successful)
+Build '$build.version' of configuration '$configuration.pathName' is successful. :)
+#else 
+Build '$build.version' of configuration '$configuration.pathName' is failed. :(
+#end

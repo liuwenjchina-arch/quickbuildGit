@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN" monitorInterval="10" packages="com.pmease.quickbuild.bootstrap">
+	<Appenders>
+		<Console name="Console" target="SYSTEM_OUT" follow="true">
+			<!-- Do not modify this -->
+			<ConsoleLogLayout/>
+		</Console>
+		<RollingFile name="File" fileName="${sys:log4j.appender.file}.log" filePattern="${sys:log4j.appender.file}.log.%i">
+			<!-- Do not modify this -->
+			<FileLogLayout/>
+			<Policies>
+				<!--
+				Do not set a too large file size since the log file will be fully 
+				read into memory and rendered as html when system log is requested
+				-->
+				<SizeBasedTriggeringPolicy size="250 KB"/>
+			</Policies>
+			<DefaultRolloverStrategy max="3"/>
+		</RollingFile>
+	</Appenders>
+	<Loggers>
+		<Root level="WARN">
+			<AppenderRef ref="Console"/>
+			<AppenderRef ref="File"/>
+		</Root>
+		<Logger name="com.pmease.quickbuild" level="INFO"/>
+		<Logger name="org.hibernate.cache.ehcache.AbstractEhcacheRegionFactory" level="ERROR"/>
+		<Logger name="org.hibernate.cache.ReadWriteCache" level="ERROR"/>
+		<Logger name="org.apache.wicket.protocol.http.WicketURLEncoder" level="ERROR"/>		
+		<Logger name="org.apache.wicket.protocol.http.WicketURLDecoder" level="ERROR"/>		
+		<Logger name="org.hibernate.tool.hbm2ddl.SchemaUpdate" level="WARN"/>
+		<Logger name="org.hibernate.orm.deprecation" level="ERROR"/>
+		<Logger name="org.eclipse.jetty.servlets.GzipFilter" level="ERROR"/>
+		<Logger name="org.apache.wicket.Component" level="ERROR"/>
+	</Loggers>
+</Configuration>

@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: LDAP Plug-in
+Bundle-SymbolicName: com.pmease.quickbuild.plugin.authenticator.ldap;singleton:=true
+Bundle-Version: 15.0.0
+Bundle-Activator: com.pmease.quickbuild.plugin.authenticator.ldap.LdapPlugin
+Bundle-Vendor: PMEase
+Bundle-RequiredExecutionEnvironment: JavaSE-11
+Require-Bundle: com.pmease.quickbuild;bundle-version="2.0.0"
+Export-Package: com.pmease.quickbuild.plugin.authenticator.ldap

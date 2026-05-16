@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Artifact Publishing
+Bundle-SymbolicName: com.pmease.quickbuild.plugin.artifact;singleton:=true
+Bundle-Version: 15.0.0
+Bundle-Activator: com.pmease.quickbuild.plugin.artifact.ArtifactPlugin
+Bundle-Vendor: PMEase
+Require-Bundle: com.pmease.quickbuild;bundle-version="2.0.10"
+Bundle-RequiredExecutionEnvironment: JavaSE-11
+Export-Package: com.pmease.quickbuild.plugin.artifact

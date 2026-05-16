@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Redmine Integration
+Bundle-SymbolicName: com.pmease.quickbuild.plugin.tracker.redmine
+Bundle-Version: 15.0.0
+Bundle-Activator: com.pmease.quickbuild.plugin.tracker.redmine.RedminePlugin
+Bundle-Vendor: PMEase
+Bundle-RequiredExecutionEnvironment: JavaSE-11
+Import-Package: org.osgi.framework;version="1.3.0"
+Bundle-ActivationPolicy: lazy
+Require-Bundle: com.pmease.quickbuild.plugin.tracker.core;bundle-version="4.0.18"
+Export-Package: com.pmease.quickbuild.plugin.tracker.redmine
+Bundle-ClassPath: .

@@ -1,0 +1,1 @@
+The samples folder is a Eclipse java project which can be imported into your workspace for compiling and running.

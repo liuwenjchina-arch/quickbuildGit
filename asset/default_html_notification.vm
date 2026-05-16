@@ -1,0 +1,934 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html;" />
+<style type="text/css">
+<!--
+h3 {
+  margin:8px 0 8px 0;
+}
+.log-entry {
+	padding:2px;
+	border-top:1px dotted #BBBBBB;
+	font-family: "Courier New", monospace;
+}
+.log-error {
+	background-color: #FFAAAA;
+	border-top: 1px dotted #D20606;
+}
+.log-warn {
+    background-color:#FFFF66;
+    border-top:1px dotted #BBBB00;
+}
+
+.failed {
+	background:#FF1A00;
+}
+.successful {
+	background:#06D606;
+}
+.light-text { font-size: 90%; color: #666;}
+table {
+	border-collapse:collapse;
+	border-spacing:0;
+	width: 100%;
+	border: solid 1px #CCCCCC; 
+	font-size:12px;
+	margin-left: 1px;
+	*margin-left: 0; /* IE hack */	
+	margin-bottom: 12px;
+}
+table thead {
+	background: #EEEEEE;
+	font-weight: bold;
+}
+table th {
+	border: 1px solid #BBBBBB;
+	padding: 3px 5px;
+	background: #EEE;
+	font-weight: bold;
+	text-align: left;
+}
+table td {
+	padding: 3px 5px;
+	vertical-align:top;	
+}
+
+table thead td {
+	border: 1px solid #BBBBBB;
+}
+table tbody td {
+	border-right: 1px solid #BBBBBB;
+	border-left: none;
+	border-top: 1px solid #F0F0F0;
+}
+table tbody tr.even {
+	background-color: white;
+}
+table tbody tr.odd {
+	background-color: #F2F2F2;
+}
+
+table.error-messages {
+  	background-color:#FFAAAA;
+	border:2px solid #FA6262;
+	padding:2px;
+	width:100%;
+}
+table.error-messages td {
+	padding:2px;
+	border:1px solid #FB7777;
+}
+.pre-space {white-space: pre;}
+-->
+</style>
+</head>
+<body>
+	<h3>Build Summary</h3>
+<table>
+	  <tr>
+			<th>Build</th>
+		<th>Configuration</th>
+			<th>Status</th>
+		<th>Duration</th>
+			<th>Triggered By </th>
+		</tr>
+  <tr>
+		<td><a href="$build.url">$build.version</a></td>
+	<td><a href="$configuration.url">$configuration.pathName</a></td>
+	#if ($build.successful || $build.recommended)
+	<td class="successful">$build.status.name()</td>
+	#else
+	<td class="failed">$build.status.name()</td>
+	#end
+	<td>$util.formatDuration($build.duration)</td>
+	#if ($build.requester)
+	<td>$build.requester.displayName</td>
+	#else
+	<td>&nbsp;</td>
+	#end
+	</tr>
+</table>
+
+#if ($build.hasErrors())
+<h3>Error Messages</h3>
+<table class="error-messages">
+	#if ($build.errorMessage)
+	<tr>
+		<td colspan="3" valign="top">$util.formatString($build.errorMessage)</td>
+		<td valign="top"><a href="$build.logUrl">build log</a></td>
+	</tr>
+	#end
+	#foreach ($stepPathName in $build.stepRuntimes.keySet())
+	    #set($step=$build.stepRuntimes.get($stepPathName))
+		#if ($step.errorMessage)
+	<tr>
+		<td valign="top">${stepPathName}@${step.nodeAddress}</td>
+		<td valign="top">$util.formatString($step.errorMessage)</td>
+		<td valign="top"><a href="$build.getLogUrl($stepPathName)">step log</a></td>
+	</tr>
+		#end			
+	#end
+</table>
+#end
+
+#if (!$build.changes.empty)
+<h3>Changesets</h3>
+<table>
+  <thead>
+    <tr>
+	  <td>Repository</td>
+		<td>User</td>
+		<td>Date</td>
+		<td>Change ID</td>
+		<td>Comment</td>
+	  </tr>
+  </thead>
+  #set($row = 0)
+  #foreach ($change in $build.changes)
+  #if ($row%2 == 0)
+  <tr class="even">
+  #else
+  <tr class="odd">
+  #end
+  #set($row = $row+1)
+    <td>$change.repositoryName</td>
+    <td>$util.formatString($change.user)</td>
+    <td>$util.formatDate($change.date)</td>
+    <td>$util.formatString($change.id)</td>
+		<td>$util.formatString($change.comment)</td>
+  </tr>
+  #end
+</table>
+#end
+
+#if ($build.reports.junit)
+	#foreach ($reportset in $build.reports.junit.values())
+		#set($stats = $reportset.stats)
+		<h3>#if ($stats.errors + $stats.failures > 0)
+				<span style="border: 1px solid #999; background: #FF1A00;color: #FFF; padding: 2px 5px;">FAIL</span>
+			#else
+				<span style="border: 1px solid #999; background: #008C00; padding: 2px 5px; color:#FFF;">PASS</span>
+			#end
+		
+			JUnit Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		<p>
+
+			<strong><a href="$reportset.byTestsUrl" class="primary-value">$stats.tests</a></strong> tests (
+			<strong><a href="$reportset.failedTestsUrl" style="color:#FF1A00">$stats.errors</a></strong> errors/
+			<strong><a href="$reportset.failedTestsUrl" style="color:#FF7400">$stats.failures</a></strong> failures)
+			<strong><span class="green">$stats.added</span></strong> added /
+			<strong><span class="green">$stats.fixed</span></strong> fixed / 
+			<strong><span style="color:#FF1A00">$stats.notFixed</span></strong> not fixed /
+			<strong><span style="color:#FF1A00">$stats.newFailed</span></strong> new failed )
+			<a href="$reportset.byTestsUrl" class="more">Read details</a>
+		</p>
+		
+		#if ($stats.errors + $stats.failures > 0)
+			<p>Below lists all failed tests</p>
+			<table>
+				<tr>
+					<th>Test Name</th>
+					<th>Failed Message</th>
+					<th>Duration</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("testName")
+						(<span class="light-text">$row.getValueAsString("packageName").$row.getValueAsString("className")</span>)
+					</td>
+					<td>#if ($row.getValueAsString("errorType"))
+                            $reportset.utils.formatJUnitMessageAsHtml($row.getValueAsString("errorType"))
+						#end
+						#if ($row.getValueAsString("failureType"))
+                            $reportset.utils.formatJUnitMessageAsHtml($row.getValueAsString("failureType"))
+						#end
+					</td>
+					<td>$row.getValueAsString("duration")</td>
+				</tr>
+				#end
+				<tr>
+                    <td colspan="3"><a href="$reportset.byTestsUrl">More ...</a></td>
+				</tr>
+			</table>
+		#end	
+	#end
+#end
+
+#if ($build.reports.testng)
+	#foreach ($reportset in $build.reports.testng.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>#if ($stats.errors > 0)
+				<span style="border: 1px solid #999; background: #FF1A00;color: #FFF; padding: 2px 5px;">FAIL</span>
+			#else
+				<span style="border: 1px solid #999; background: #008C00; padding: 2px 5px; color:#FFF;">PASS</span>
+			#end
+		
+			TestNG Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		<p>
+			<strong><a href="$reportset.byMethodsUrl" class="primary-value">$stats.methods</a></strong> methods (
+			<strong><a href="$reportset.byMethodsUrl" style="color:#008c00">$stats.successes</a></strong> passed/
+			<strong><a href="$reportset.failedMethodsUrl" style="color:#FF1A00">$stats.errors</a></strong> failed)
+			<strong><span class="green">$stats.added</span></strong> added /
+			<strong><span class="green">$stats.fixed</span></strong> fixed / 
+			<strong><span style="color:#FF1A00">$stats.notFixed</span></strong> not fixed /
+			<strong><span style="color:#FF1A00">$stats.newFailed</span></strong> new failed
+			<a href="$reportset.byMethodsUrl" class="more">Read details</a>
+		</p>
+		
+		#if ($stats.errors > 0)
+			<p>Below lists the all failed tests</p>
+			<table>
+				<tr>
+					<th>Method Name</th>
+					<th>Exception Message</th>
+					<th>Duration</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("methodName") ($row.getValueAsString("params"))
+						(<span class="light-text">$row.getValueAsString("packageName").$row.getValueAsString("className")</span>)
+					</td>
+					<td>
+						#if ($row.getValueAsString("exceptionMessage"))
+							<div class="pre-space">$esc.html($row.getValueAsString("exceptionMessage"))</div>
+						#end
+					</td>
+					<td>$row.getValueAsString("duration")</td>
+				</tr>
+				#end
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.mstest)
+	#foreach($reportset in $build.reports.mstest.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>#if ($stats.failures > 0)
+				<span style="border: 1px solid #999; background: #FF1A00;color: #FFF; padding: 2px 5px;">FAIL</span>
+			#else
+				<span style="border: 1px solid #999; background: #008C00; padding: 2px 5px; color:#FFF;">PASS</span>
+			#end
+	
+			MSTest Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		<p>
+			<strong><a href="$reportset.byTestsUrl" class="primary-value">$stats.tests</a></strong> tests (
+			<strong><a href="$reportset.failedTestsUrl" style="color:#008c00">$stats.successes</a></strong> passed/
+			<strong><a href="$reportset.failedTestsUrl" style="color:#FF1A00">$stats.failures</a></strong> failed)
+			<strong><span class="green">$stats.added</span></strong> added /
+			<strong><span class="green">$stats.fixed</span></strong> fixed / 
+			<strong><span style="color:#FF1A00">$stats.notFixed</span></strong> not fixed /
+			<strong><span style="color:#FF1A00">$stats.newFailed</span></strong> new failed
+			<a href="$reportset.byTestsUrl" class="more">Read details</a>
+		</p>
+	
+		#if ($stats.failures > 0)
+			<p>Below lists all failed tests</p>
+			<table>
+				<tr>
+					<th>Test Name</th>
+					<th>Error Message</th>
+					<th>Duration</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>$row.getValueAsString("testName") 
+						(<span class="light-text">$row.getValueAsString("nsName").$row.getValueAsString("className")</span>)
+					</td>
+					<td>
+						#if ($row.getValueAsString("errorMessage"))
+							<div class="pre-space">$esc.html($row.getValueAsString("errorMessage"))</div>
+						#elseif ($row.getValueAsString("stacktrace"))
+							<div class="pre-space">$esc.html($row.getValueAsString("stacktrace"))</div>
+						#end
+					</td>
+					<td>$row.getValueAsString("duration")</td>
+				</tr>
+				#end
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.mbunit)
+	#foreach ($reportset in $build.reports.mbunit.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>#if ($stats.failures > 0)
+				<span style="border: 1px solid #999; background: #FF1A00;color: #FFF; padding: 2px 5px;">FAIL</span>
+			#else
+				<span style="border: 1px solid #999; background: #008C00; padding: 2px 5px; color:#FFF;">PASS</span>
+			#end
+	
+			MBUnit Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		<p>
+			<strong><a href="$reportset.byTestsUrl" class="primary-value">$stats.runs</a></strong> runs (
+			<strong><a href="$reportset.failedTestsUrl" style="color:#008c00">$stats.successes</a></strong> passed/
+			<strong><a href="$reportset.failedTestsUrl" style="color:#FF1A00">$stats.failures</a></strong> failed)
+			<strong><span class="green">$stats.added</span></strong> added /
+			<strong><span class="green">$stats.fixed</span></strong> fixed / 
+			<strong><span style="color:#FF1A00">$stats.notFixed</span></strong> not fixed /
+			<strong><span style="color:#FF1A00">$stats.newFailed</span></strong> new failed
+			<a href="$reprotset.byTestsUrl" class="more">Read details</a>
+		</p>
+	
+		#if ($stats.failures > 0)
+			<p>Below lists all failed tests</p>
+			<table>
+				<tr>
+					<th>Test Name</th>
+					<th>Exception Message</th>
+					<th>Duration</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("runName") 
+						(<span class="light-text">$row.getValueAsString("namespace").$row.getValueAsString("fixtureName")</span>)
+					</td>
+					<td>
+						#if ($row.getValueAsString("exceptionMessage"))
+							<div class="pre-space">$esc.html($row.getValueAsString("exceptionMessage"))</div>
+						#elseif ($row.getValueAsString("exceptionStack"))
+							<div class="pre-space">$esc.html($row.getValueAsString("exceptionStack"))</div>
+						#end
+					</td>
+					<td>$row.getValueAsString("duration")</td>
+				</tr>
+				#end
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.nunit)
+	#foreach($reportset in $build.reports.nunit.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>#if ($stats.failures > 0)
+				<span style="border: 1px solid #999; background: #FF1A00;color: #FFF; padding: 2px 5px;">FAIL</span>
+			#else
+				<span style="border: 1px solid #999; background: #008C00; padding: 2px 5px; color:#FFF;">PASS</span>
+			#end
+	
+			NUnit Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		<p>
+			<strong><a href="$reportset.byTestsUrl" class="primary-value">$stats.tests</a></strong> runs (
+			<strong><a href="$reportset.byTestsUrl" style="color:#008c00">$stats.successes</a></strong> passed/
+			<strong><a href="$reportset.failedTestsUrl" style="color:#FF1A00">$stats.failures</a></strong> failed)
+			<strong><span class="green">$stats.added</span></strong> added /
+			<strong><span class="green">$stats.fixed</span></strong> fixed / 
+			<strong><span style="color:#FF1A00">$stats.notFixed</span></strong> not fixed /
+			<strong><span style="color:#FF1A00">$stats.newFailed</span></strong> new failed
+			<a href="$reportset.byTestsUrl" class="more">Read details</a>
+		</p>
+	
+		#if ($stats.failures > 0)
+			<p>Below lists all failed tests</p>
+			<table>
+				<tr>
+					<th>Test Name</th>
+					<th>Exception Message</th>
+					<th>Duration</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("testName") 
+						(<span class="light-text">$row.getValueAsString("namespace").$row.getValueAsString("suiteName")</span>)
+					</td>
+					<td>
+						#if ($row.getValueAsString("message"))
+							<div class="pre-space">$esc.html($row.getValueAsString("message"))</div>
+						#elseif ($row.getValueAsString("exceptionStack"))
+							<div class="pre-space">$esc.html($row.getValueAsString("exceptionStack"))</div>
+						#end
+					</td>
+					<td>$row.getValueAsString("duration")</td>
+				</tr>
+				#end
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.emma)
+	#foreach ($reportset in $build.reports.emma.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>EMMA Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		
+		<p>
+			Class %: <strong>$number.percent($math.div($stats.classDetected, $stats.classTotal))</strong>, 
+			Method %: <strong>$number.percent($math.div($stats.methodDetected, $stats.methodTotal))</strong>, 
+			Block %: <strong>$number.percent($math.div($stats.blockDetected, $stats.blockTotal))</strong>, 
+			Line %: <strong>$number.percent($math.div($stats.lineDetected, $stats.lineTotal))</strong>
+		</p>
+		<p>Below lists the top ten least covered classes</p>
+		<table>
+			<tr>
+				<th>Class Name</th>
+				<th>Class %</th>
+				<th>Method %</th>
+				<th>Block %</th>
+			</tr>
+			#set($index = 0)
+			#foreach ($row in $reportset.rows)
+			  #if ($index % 2 == 0)
+				<tr class="even">
+			  #else
+				<tr class="odd">
+			  #end
+					<td>$row.getValueAsString("className") ($row.getValueAsString("packageName"))</td>
+					<td>#set($classCoverage = $row.getValue("classCoverage"))
+						<span style="color: $reportset.utils.getCoverageColor($classCoverage)">$row.getValueAsString("classCoverage")</span>
+					</td>
+					<td>#set($methodCoverage = $row.getValue("methodCoverage"))
+						<span style="color: $reportset.utils.getCoverageColor($methodCoverage)">$row.getValueAsString("methodCoverage")</span>
+					</td>
+					<td>#set($blockCoverage = $row.getValue("blockCoverage"))
+						<span style="color: $reportset.utils.getCoverageColor($blockCoverage)">$row.getValueAsString("blockCoverage")</span>
+					</td>
+				</tr>
+				#set($index = $index + 1)
+			#end
+			<tr>
+				<td colspan="4"><a href="$reportset.byPackageUrl" class="more">Read details</a></td>
+			</tr>
+		</table>
+	#end
+#end
+
+#if ($build.reports.cobertura)
+	#foreach ($reportset in $build.reports.cobertura.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>Cobertura Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		Lines Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.lineCoverage)">$number.percent($stats.lineCoverage)</span></strong>
+		                ($stats.linesDetected <span class="light-text">detected</span> / $stats.linesTotal <span class="light-text">total</span>)
+		<br/>
+		Branches Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.branchCoverage)">$number.percent($stats.branchCoverage)</span></strong>
+						($stats.branchesDetected <span class="light-text">detected</span> / $stats.branchesTotal <span class="light-text">total</span>)
+		<a href="$reportset.byPackageUrl" class="more">Read more...</a>
+		#if ($reportset.rows.size() > 0)
+		<p>Below lists the top complex class:</p>
+		<table>
+			<tr><th>Class</th><th>Line Coverage</th><th>Branch Coverage</th><th>Complexity</th></tr>
+			#set($count = 0)
+			#foreach ($row in $reportset.rows)
+			#if ($count % 2 == 0)
+				#set($css = "even")
+			#else
+				#set($css = "odd")
+			#end
+			#set($count = $count + 1)
+			<tr class="$css">
+				<td>$row.getValueAsString("className") (<span class="light-text">$row.getValueAsString("packageName")</span>)</td>
+			    <td>#set($lineCoverage = $row.getValue("lineCoverage"))
+			        <span style="color: $reportset.utils.getCoverageColor($lineCoverage)">$row.getValueAsString("lineCoverage")</span>
+			    </td>
+			    <td>#set($branchCoverage = $row.getValue("branchCoverage"))
+			        <span style="color: $reportset.utils.getCoverageColor($branchCoverage)">$row.getValueAsString("branchCoverage")</span>
+			    </td>
+			    <td>$row.getValueAsString("complexity")</td>
+			</tr>
+			#end
+			<tr><td colspan="4"><a href="$reportset.byPackageUrl" class="more">Read details</a></td>
+			</tr>
+		</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.jacoco)
+	#foreach ($reportset in $build.reports.jacoco.values())
+		#set($stats = $reportset.stats)
+		
+		<h3>JaCoCo Summary 
+			#if ($reportset.name != "DEFAULT")
+			($reportset.name)
+			#end
+		</h3>
+		Instructions Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.instructionCoverage)">$number.percent($stats.instructionCoverage)</span></strong>
+		                ($stats.instructionCovered <span class="light-text">covered</span> / $stats.instructionTotal <span class="light-text">total</span>)
+		<br/>
+		Branches Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.branchCoverage)">$number.percent($stats.branchCoverage)</span></strong>
+		                ($stats.branchCovered <span class="light-text">covered</span> / $stats.branchTotal <span class="light-text">total</span>)
+		<br/>
+		Complexities Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.complexityCoverage)">$number.percent($stats.complexityCoverage)</span></strong>
+		                ($stats.complexityCovered <span class="light-text">covered</span> / $stats.complexityTotal <span class="light-text">total</span>)
+		<br/>
+		Lines Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.lineCoverage)">$number.percent($stats.lineCoverage)</span></strong>
+		                ($stats.lineCovered <span class="light-text">covered</span> / $stats.lineTotal <span class="light-text">total</span>)
+		<br/>
+		Methods Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.methodCoverage)">$number.percent($stats.methodCoverage)</span></strong>
+		                ($stats.methodCovered <span class="light-text">covered</span> / $stats.methodTotal <span class="light-text">total</span>)
+		<br/>
+		Classes Coverage: <strong><span style="color: $reportset.utils.getCoverageColor($stats.classCoverage)">$number.percent($stats.classCoverage)</span></strong>
+		                ($stats.classCovered <span class="light-text">covered</span> / $stats.classTotal <span class="light-text">total</span>)
+		<br/>
+		
+		<a href="$reportset.byPackageUrl" class="more">Read more...</a>
+	#end
+#end
+
+
+#if ($build.reports.checkstyle)
+	#foreach ($reportset in $build.reports.checkstyle.values())
+		#set($stats = $reportset.stats)
+		
+		#if ($stats.violations > 0)
+			<h3>CheckStyle Summary 
+				#if ($reportset.name != "DEFAULT")
+				($reportset.name)
+				#end
+			</h3>
+			Total <strong><a href="$reportset.violationsUrl" style="color:#FF1A00">$stats.violations</a></strong> violations,
+			(<strong style="color:#FF1A00">$stats.highs</strong> high / 
+			 <strong style="color:#FF7400">$stats.mediums</strong> medium / 
+			 <strong style="color:#999966">$stats.normals</strong> normal / 
+			 <strong style="color:#008C00">$stats.lows</strong> low)
+		    (<strong>$stats.added</strong> new / <strong>$stats.fixed</strong> fixed / <strong>$stats.notFixed</strong> not fixed)
+	
+			<p>Below lists the top ten violated files</p>
+		
+			<table>
+				<tr>
+					<th>File Name</th>
+					<th>Violations</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("fileName")</td>
+					<td>$row.getValueAsString("violations")</td>
+				</tr>
+				#end
+				<tr>
+					<td colspan="2"><a href="$reportset.violationsUrl" class="more">Read details</a></td>
+				</tr>
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.findbugs)
+	#foreach ($reportset in $build.reports.findbugs.values())
+		#set($stats = $reportset.stats)
+		
+		#if ($stats.violations > 0)
+			<h3>FindBugs Summary
+				#if ($reportset.name != "DEFAULT")
+				($reportset.name)
+				#end
+			</h3>
+			Total <strong><a href="$reportset.byWarningUrl" style="color:#FF1A00">$stats.violations</a></strong> violations,
+			(<strong style="color:#FF1A00">$stats.highs</strong> high / 
+			 <strong style="color:#FF7400">$stats.mediums</strong> medium / 
+			 <strong style="color:#999966">$stats.normals</strong> normal / 
+			 <strong style="color:#008C00">$stats.lows</strong> low)
+		    (<strong>$stats.added</strong> new / <strong>$stats.fixed</strong> fixed / <strong>$stats.notFixed</strong> not fixed)
+		
+			<p>Below lists the top ten violated classes</p>
+		
+			<table>
+				<tr>
+					<th>Class Name</th>
+					<th>Violations</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("className") <span class="light-text">$row.getValueAsString("packageName")</span></td>
+					<td>$row.getValueAsString("violations")</td>
+				</tr>
+				#end
+				<tr>
+					<td colspan="2"><a href="$reportset.byWarningUrl" class="more">Read details</a></td>
+				</tr>
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.pmd)
+	#foreach ($reportset in $build.reports.pmd.values())
+		#set($stats = $reportset.stats)
+		
+		#if ($stats.violations > 0)
+			<h3>PMD Summary
+				#if ($reportset.name != "DEFAULT")
+				($reportset.name)
+				#end
+			</h3>
+			Total <strong><a href="$reportset.byViolationsUrl" style="color:#FF1A00">$stats.violations</a></strong> violations,
+			(<strong style="color: #FF1A00">$stats.highs</strong> high / 
+			 <strong style="color:#FF7400">$stats.mediums</strong> medium / 
+			 <strong style="color:#999966">$stats.normals</strong> normal / 
+			 <strong style="color:#008C00">$stats.lows</strong> low)
+		    (<strong>$stats.added</strong> new / <strong>$stats.fixed</strong> fixed / <strong>$stats.notFixed</strong> not fixed)
+	
+			<p>Below lists the top ten violated classes</p>
+	
+			<table>
+				<tr>
+					<th>Class Name</th>
+					<th>Violations</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>#set($committers = $row.getValueAsString("committers"))
+						#if ($committers != "")
+							<span class="light-text">[By: $committers]</span>
+						#end
+						$row.getValueAsString("className") <span class="light-text">$row.getValueAsString("packageName")</span></td>
+					<td>$row.getValueAsString("violations")</td>
+				</tr>
+				#end
+				<tr>
+					<td colspan="2"><a href="$reportset.byViolationsUrl" class="more">Read details</a></td>
+				</tr>
+			</table>
+		#end
+	#end
+#end
+
+#if ($build.reports.cpd)
+	#foreach ($reportset in $build.reports.cpd.values())
+		#set($stats = $reportset.stats)
+		
+		#if ($stats.duplications > 0)
+			<h3>CPD Summary 
+				#if ($reportset.name != "DEFAULT")
+					($reportset.name)
+				#end
+			</h3>
+			<p>CPD found $stats.duplications duplications. <a href="$reportset.duplicationsUrl">Read details</a></p>
+		#end
+	#end
+#end
+
+#if ($build.reports.fxcop)
+	#foreach ($reportset in $build.reports.fxcop.values())
+		#set($stats = $reportset.stats)
+		
+		#if ($stats.Issues > 0)
+			<h3>Fxcop Summary
+				#if ($reportset.name != "DEFAULT")
+				($reportset.name)
+				#end
+			</h3>
+			Total <strong><a href="$reportset.allIssuesUrl">$stats.Issues</a></strong> issues,
+			(<strong style="color: #FF1A00">$stats.CriticalErrors</strong> critical errors / 
+			 <strong style="color:#FF7400">$stats.Errors</strong> errors / 
+			 <strong style="color:#DD4D6E">$stats.CriticalWarnings</strong> critical warnings / 
+			 <strong style="color:#C66478">$stats.Warnings</strong> warnings /
+			 <strong style="color:#008C00">$stats.Informations</strong> informations)
+	
+			<p>Below lists the top ten issued namespaces</p>
+	
+			<table>
+				<tr>
+					<th>Namespace</th>
+					<th>Issues</th>
+				</tr>
+				#set($count = 0)
+				#foreach ($row in $reportset.rows)
+				#if ($count % 2 == 0)
+					#set($css = "even")
+				#else
+					#set($css = "odd")
+				#end
+				#set($count = $count + 1)
+				<tr class="$css">
+					<td>$row.getValueAsString("NamespaceName")</td>
+					<td>(<strong style="color: #FF1A00">$row.getValueAsString("CriticalErrors")</strong> / 
+			 			<strong style="color:#FF7400">$row.getValueAsString("Errors")</strong> / 
+						 <strong style="color:#DD4D6E">$row.getValueAsString("CriticalWarnings")</strong> / 
+						 <strong style="color:#C66478">$row.getValueAsString("Warnings")</strong> /
+						 <strong style="color:#008C00">$row.getValueAsString("Informations")</strong>)
+			 		</td>
+				</tr>
+				#end
+				<tr>
+					<td colspan="2"><a href="$reportset.allIssuesUrl" class="more">Read details</a></td>
+				</tr>
+			</table>
+		#end
+	#end
+#end
+	
+#if ($build.reports.ncover)
+	<h3>NCover Summary</h3>
+	#foreach ($reportset in $build.reports.ncover.values())
+		#set($stats = $reportset.stats)
+		
+		#if ($build.reports.ncover.size() > 1)
+			<p>Report set:	<strong>$reportset.name</strong></p>
+		#end
+		<p>
+		<strong>$stats.namespaces</strong> namespaces / <strong>$stats.classes</strong> classes / <strong>$stats.methods</strong> methods<br/>
+		<a href="$reportset.byNamespaceUrl" class="more">Read details</a>
+		</p>
+		<table>
+			<tr>
+				<th>Symbol Coverage</th>
+				<th>Branch Coverage</th>
+				<th>Method Coverage</th>
+				<th>Complexity</th>
+			</tr>
+			<tr>
+				<td>
+					#if ($stats.symbolCoverage < $stats.acp)
+						#set($color = "#FF1A00")
+					#else
+						#set($color = "#008C00")
+					#end
+					#set($total = $stats.vsp + $stats.usp)
+					<strong style="color: $color;">$number.percent($stats.symbolCoverage)</strong> ($stats.vsp of $total)
+				</td>
+				<td>
+					#if ($stats.branchCoverage < $stats.abp)
+						#set($color = "#FF1A00")
+					#else
+						#set($color = "#008C00")
+					#end
+					#set($total = $stats.vbp + $stats.ubp)
+					<strong style="color: $color">$number.percent($stats.branchCoverage)</strong> ($stats.vbp of $total)
+				</td>
+				<td>
+					#if ($stats.methodCoverage < $stats.afp)
+						#set($color = "#FF1A00")
+					#else
+						#set($color = "#008C00")
+					#end
+					#set($total = $stats.vm + $stats.um)
+					<strong style="color: $color;">$number.percent($stats.methodCoverage)</strong> ($stats.vm of $total)
+				</td>
+				<td>
+					Avg: <strong>$stats.ccavg</strong> / Max: <strong>$stats.ccmax</strong>
+				</td>		
+			</tr>
+		</table>
+		
+		#if ($reportset.rows.size() > 0)
+		<p>Below list top ten uncovered class</p>
+		<table>
+			<tr>
+				<th>Class Name</th>
+				<th>Symbol Coverage</th>
+				<th>Branch Coverage</th>
+				<th>Method Coverage</th>
+				<th>Complexity</th>
+			</tr>
+			#set($count = 0)
+			#foreach ($row in $reportset.rows)
+			#if ($count % 2 == 0)
+				#set($css = "even")
+			#else
+				#set($css = "odd")
+			#end
+			#set($count = $count + 1)
+			<tr class="$css">
+				<td>$row.getValueAsString("className") <span class="light-text">$row.getValueAsString("nsName")</span></td>
+				<td>
+					#if ($row.getValue("symbolCoverage") > $row.getValue("acp"))
+						#set($color = "#008C00")
+					#else
+						#set($color = "#FF1A00")
+					#end
+					<span style="color: $color">$row.getValueAsString("symbolCoverage")</span>
+				</td>
+				<td>
+					#if ($row.getValue("branchCoverage") > $row.getValue("abp"))
+						#set($color = "#008C00")
+					#else
+						#set($color = "#FF1A00")
+					#end
+					<span style="color: $color">$row.getValueAsString("branchCoverage")</span>
+				</td>
+				<td>
+					#if ($row.getValue("methodCoverage") > $row.getValue("afp"))
+						#set($color = "#008C00")
+					#else
+						#set($color = "#FF1A00")
+					#end
+					<span style="color: $color">$row.getValueAsString("methodCoverage")</span>
+				</td>
+				<td>$row.getValueAsString("ccavg")</td>
+			</tr>
+			#end
+		</table>
+		#end
+	#end
+#end
+</body>
+
+</html>

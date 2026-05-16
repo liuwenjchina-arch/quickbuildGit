@@ -1,0 +1,4 @@
+Do not modify the default velocity templates here, since these files will be overwritten 
+when upgrading to a new version. If you want to customize the template, please copy 
+it as another file, make necessary modifications, and reference the new file by editing
+the "email notification template" setting of relevant configurations via QuickBuild web UI.

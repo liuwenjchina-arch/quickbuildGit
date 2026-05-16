@@ -1,0 +1,75 @@
+<TestLog>
+	<TestSuite name="PulseTest">
+		<TestSuite name="VariantsSuite">
+			<TestCase name="simplePass">
+				<Message file="./boost/test/impl/results_collector.ipp"
+					line="220"><![CDATA[Test case simplePass did not check any assertions]]></Message>
+				<TestingTime>35</TestingTime>
+			</TestCase>
+			<TestCase name="checkFailure">
+				<Error file="main.cpp" line="20"><![CDATA[check add(2, 2) == 5 failed]]></Error>
+				<TestingTime>57</TestingTime>
+			</TestCase>
+			<TestCase name="multipleCheckFailures">
+				<Error file="main.cpp" line="25"><![CDATA[check add(2, 2) == 1 failed]]></Error>
+				<Error file="main.cpp" line="26"><![CDATA[check add(2, 2) == 2 failed]]></Error>
+				<Error file="main.cpp" line="27"><![CDATA[check add(2, 2) == 3 failed]]></Error>
+				<TestingTime>63</TestingTime>
+			</TestCase>
+			<TestCase name="requireFailure">
+				<FatalError file="main.cpp" line="32"><![CDATA[critical check add(2, 2) == 5 failed]]></FatalError>
+				<TestingTime>211</TestingTime>
+			</TestCase>
+			<TestCase name="explicitError">
+				<Error file="main.cpp" line="37"><![CDATA[Error message]]></Error>
+				<TestingTime>61</TestingTime>
+			</TestCase>
+			<TestCase name="explicitFailure">
+				<FatalError file="main.cpp" line="42"><![CDATA[Failure message]]></FatalError>
+				<TestingTime>77</TestingTime>
+			</TestCase>
+			<TestCase name="errorThenFailure">
+				<FatalError file="main.cpp" line="47"><![CDATA[Error message]]></FatalError>
+				<TestingTime>59</TestingTime>
+			</TestCase>
+			<TestCase name="uncaughtException">
+				<Exception file="unknown location" line="0"><![CDATA[C string: Catch me if you can!]]></Exception>
+				<TestingTime>77</TestingTime>
+			</TestCase>
+			<TestCase name="stdException">
+				<Exception file="unknown location" line="0"><![CDATA[unknown type]]></Exception>
+				<TestingTime>61</TestingTime>
+			</TestCase>
+			<TestCase name="checkMessageFailure">
+				<Error file="main.cpp" line="63"><![CDATA[add(..) result: 4]]></Error>
+				<TestingTime>42</TestingTime>
+			</TestCase>
+			<TestCase name="checkEqualFailure">
+				<Error file="main.cpp" line="68"><![CDATA[check add( 2,2 ) == 5 failed [4 != 5]]]></Error>
+				<TestingTime>45</TestingTime>
+			</TestCase>
+			<TestCase name="threeSeconds">
+				<Message file="./boost/test/impl/results_collector.ipp"
+					line="220"><![CDATA[Test case threeSeconds did not check any assertions]]></Message>
+				<TestingTime>63</TestingTime>
+			</TestCase>
+		</TestSuite>
+		<TestSuite name="PassingSuite">
+			<TestCase name="pass1">
+				<Message file="./boost/test/impl/results_collector.ipp"
+					line="220"><![CDATA[Test case pass1 did not check any assertions]]></Message>
+				<TestingTime>37</TestingTime>
+			</TestCase>
+			<TestCase name="pass2">
+				<Message file="./boost/test/impl/results_collector.ipp"
+					line="220"><![CDATA[Test case pass2 did not check any assertions]]></Message>
+				<TestingTime>30</TestingTime>
+			</TestCase>
+			<TestCase name="pass3">
+				<Message file="./boost/test/impl/results_collector.ipp"
+					line="220"><![CDATA[Test case pass3 did not check any assertions]]></Message>
+				<TestingTime>28</TestingTime>
+			</TestCase>
+		</TestSuite>
+	</TestSuite>
+</TestLog>

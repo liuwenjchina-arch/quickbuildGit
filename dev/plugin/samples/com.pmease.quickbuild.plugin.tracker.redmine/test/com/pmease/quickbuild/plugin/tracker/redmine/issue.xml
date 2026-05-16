@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issue>
+	<id>11</id>
+	<project name="Test Project1" id="1" />
+	<tracker name="Feature" id="2" />
+	<status name="Resolved" id="3" />
+	<priority name="Normal" id="4" />
+	<author name="Redmine Admin" id="1" />
+	<assigned_to name="Steve Luo" id="3" />
+	<fixed_version name="1.0.0" id="1" />
+	<subject>Build 1.0.1 failed</subject>
+	<description>Please modify your configuration setting</description>
+	<start_date>2011-09-07</start_date>
+	<due_date></due_date>
+	<done_ratio>100</done_ratio>
+	<estimated_hours></estimated_hours>
+	<spent_hours>0.0</spent_hours>
+	<custom_fields type="array">
+		<custom_field name="workforce" id="1">
+			<value>Hello, World</value>
+		</custom_field>
+	</custom_fields>
+	<created_on>2011-09-07T09:14:45-07:00</created_on>
+	<updated_on>2011-09-07T21:22:19-07:00</updated_on>
+</issue>

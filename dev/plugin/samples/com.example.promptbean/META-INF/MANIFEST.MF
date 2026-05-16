@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Example Prompt Bean
+Bundle-SymbolicName: com.example.promptbean
+Bundle-Version: 15.0.0
+Bundle-Activator: com.example.promptbean.PromptBeanPlugin
+Bundle-Vendor: PMEase Inc
+Import-Package: org.osgi.framework;version="1.3.0"
+Bundle-ActivationPolicy: lazy
+Require-Bundle: com.pmease.quickbuild;bundle-version="3.1.28"
+Export-Package: com.example.promptbean
+Bundle-RequiredExecutionEnvironment: JavaSE-11

@@ -1,0 +1,9 @@
+logs/
+temp/
+workspace/
+sampledb/
+*.log
+*.h2.db
+*.lock.db
+*.h2.sql
+
